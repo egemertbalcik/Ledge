@@ -1,0 +1,12 @@
+diff --git a/Sources/LedgeUI/NotchOverlayView.swift b/Sources/LedgeUI/NotchOverlayView.swift
+index eaf2942..3f87c60 100644
+--- a/Sources/LedgeUI/NotchOverlayView.swift
++++ b/Sources/LedgeUI/NotchOverlayView.swift
+@@ -1045,6 +1045,7 @@ public struct NotchOverlayView: View {
+                     )
+                 )
+                 .padding(.top, geometry.notchSize.height)
++                .compositingGroup()
+                 .transition(Motion.hudRow(reduced: reduceMotion))
+             }
+ 

@@ -1,0 +1,14 @@
+diff --git a/Sources/LedgeUI/NotchOverlayView.swift b/Sources/LedgeUI/NotchOverlayView.swift
+index eaf2942..b763d51 100644
+--- a/Sources/LedgeUI/NotchOverlayView.swift
++++ b/Sources/LedgeUI/NotchOverlayView.swift
+@@ -614,9 +614,6 @@ public struct NotchOverlayView: View {
+             )
+             content
+                 .frame(width: layout.boundingSize.width, height: layout.boundingSize.height, alignment: .top)
+-                // The resting silhouette: a card has no business following the
+-                // droop, only the fill does.
+-                .clipShape(shape)
+                 // One state, both eyes, one timeline — and driven from here
+                 // rather than from inside the greeting's own branch. That
+                 // branch belongs to the phase switch, and the phase changes

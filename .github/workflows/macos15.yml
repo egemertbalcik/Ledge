@@ -22,7 +22,8 @@ concurrency:
 jobs:
   build-test-launch:
     runs-on: macos-15
-    timeout-minutes: 60
+    # Longer on this branch only: the probe runs four times.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,6 +50,40 @@ jobs:
 
       - name: Build
         run: swift build
+
+      # Before the Test step on this branch, so a flaky test cannot keep the
+      # probe from running. The probe is skipped everywhere unless
+      # LEDGE_READOUT_PROBE names a folder, so the Test step does not run it.
+      - name: Readout probe
+        run: |
+          mkdir -p "$RUNNER_TEMP/readout-probe"
+          LEDGE_READOUT_PROBE="$RUNNER_TEMP/readout-probe/shipped" \
+            swift test --no-parallel --disable-xctest --filter ReadoutVanishProbe \
+            2>&1 | tee "$RUNNER_TEMP/readout-probe/shipped.log" || true
+
+      # Each patch is one source experiment on the real view. They are not
+      # fixes and the checkout is put back after each.
+      - name: Readout probe with one part changed
+        run: |
+          for patch in Tests/Probes/readout-experiment-*.patch; do
+            name="$(basename "$patch" .patch)"
+            git apply "$patch"
+            arrival=shipped
+            [[ "$name" == *identity-arrival ]] && arrival=identity
+            LEDGE_READOUT_PROBE="$RUNNER_TEMP/readout-probe/$name" \
+            LEDGE_READOUT_PROBE_ARRIVAL="$arrival" \
+              swift test --no-parallel --disable-xctest \
+              --filter ReadoutVanishProbe/shippedReadoutStaysWhole \
+              2>&1 | tee "$RUNNER_TEMP/readout-probe/$name.log" || true
+            git apply -R "$patch"
+          done
+
+      - name: Keep the probe's frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: readout-probe
+          path: ${{ runner.temp }}/readout-probe
 
       # A few timing tests are known to flake on a slow machine, and a runner
       # has three cores. One retry; a failure that repeats is real. The first
